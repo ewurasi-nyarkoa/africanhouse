@@ -68,7 +68,7 @@ export class FabricsComponent implements OnInit {
       name:             ['', Validators.required],
       description:      ['', Validators.required],
       category:         ['everyday', Validators.required],
-      subcategory:      ['', Validators.required],
+      subcategory:      [''],
       material:         ['gtp', Validators.required],
       price_per_yard:   [0, [Validators.required, Validators.min(1)]],
       full_piece_cost:  [0, [Validators.required, Validators.min(0)]],
