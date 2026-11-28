@@ -757,6 +757,9 @@
   text-decoration: none;
   overflow: hidden;
   position: relative;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   transition: box-shadow var(--ease-slow);
 
   &:hover {
@@ -807,9 +810,9 @@
     transition: opacity var(--ease), transform var(--ease);
   }
 
-  &--everyday { background: #7A4A2A; }
-  &--funeral  { background: #1a1a1a; }
-  &--kente    { background: #4A3618; }
+  &--everyday { background-image: url('/images/everyday.jpeg'); }
+  &--funeral  { background-image: url('/images/funeral.jpeg'); }
+  &--kente    { background-image: url('/images/kente.jpeg'); }
 }
 
 .featured {
