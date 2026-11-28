@@ -54,7 +54,7 @@ export class FabricsComponent implements OnInit {
   filterStock = '';
 
   readonly categories = ['everyday', 'funeral', 'kente'];
-  readonly materials  = ['gtp', 'holland', 'printex', 'soso', 'kente', 'small-material'];
+  readonly materials  = ['gtp','hiterget', 'hollandtex','holland', 'printex', 'soso', 'kente', 'small-material'];
   subcategoryOptions: SubcategoryOption[] = [];
 
   constructor(
