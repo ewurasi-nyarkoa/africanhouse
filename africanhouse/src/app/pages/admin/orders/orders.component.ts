@@ -118,7 +118,16 @@ export class OrdersComponent implements OnInit {
   }
 
   async updateStatus(orderId: number, status: OrderStatus): Promise<void> {
-    await this.supabase.client.from('orders').update({ status }).eq('id', orderId);
+    const { error } = await this.supabase.client
+      .from('orders')
+      .update({ status })
+      .eq('id', orderId);
+
+    if (error) {
+      console.error('Status update failed:', error.message);
+      return;
+    }
+
     this.allOrders = this.allOrders.map(o => o.id === orderId ? { ...o, status } : o);
     this.computeStats();
     this.applyFilters();
