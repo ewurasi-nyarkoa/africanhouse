@@ -258,9 +258,29 @@ export class EmailMarketingComponent implements OnInit {
     this.sending = true;
     this.cdr.markForCheck();
 
+    console.group(`[AfriLoom] sendCampaign — campaign ${campaignId}`);
+    console.log('[AfriLoom] action: send');
+    console.log('[AfriLoom] campaignId:', campaignId);
+    console.log('[AfriLoom] activeSubscriberCount:', this.activeSubscriberCount);
+    console.log('[AfriLoom] invoking send-campaign edge function…');
+
     const { data, error } = await this.supabase.client.functions.invoke('send-campaign', {
       body: { campaignId },
     });
+
+    console.log('[AfriLoom] edge function response — error:', error ?? null);
+    console.log('[AfriLoom] edge function response — data:', data ?? null);
+    if (error) {
+      // Extract the actual HTTP response body from FunctionsHttpError
+      try {
+        const body = await (error as any).context?.json?.();
+        console.error('[AfriLoom] edge function HTTP error body:', body ?? '(no body)');
+      } catch {
+        console.error('[AfriLoom] edge function HTTP error (raw):', (error as any).context?.status, (error as any).message);
+      }
+    }
+    if (data?.error) console.warn('[AfriLoom] edge function returned application error:', data.error);
+    console.groupEnd();
 
     this.sending = false;
     if (error || data?.error) {
@@ -298,9 +318,27 @@ export class EmailMarketingComponent implements OnInit {
     this.sending = true;
     this.cdr.markForCheck();
 
+    console.group(`[AfriLoom] recoverCampaign — campaign ${campaignId}`);
+    console.log('[AfriLoom] action: recover');
+    console.log('[AfriLoom] campaignId:', campaignId);
+    console.log('[AfriLoom] invoking send-campaign edge function with recover:true…');
+
     const { data, error } = await this.supabase.client.functions.invoke('send-campaign', {
       body: { campaignId, recover: true },
     });
+
+    console.log('[AfriLoom] edge function response — error:', error ?? null);
+    console.log('[AfriLoom] edge function response — data:', data ?? null);
+    if (error) {
+      try {
+        const body = await (error as any).context?.json?.();
+        console.error('[AfriLoom] edge function HTTP error body:', body ?? '(no body)');
+      } catch {
+        console.error('[AfriLoom] edge function HTTP error (raw):', (error as any).context?.status, (error as any).message);
+      }
+    }
+    if (data?.error) console.warn('[AfriLoom] edge function returned application error:', data.error);
+    console.groupEnd();
 
     this.sending = false;
     if (error || data?.error) {

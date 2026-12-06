@@ -563,14 +563,14 @@
                         Edit
                       </button>
                     }
-                    @if (c.status === "draft" || c.status === "failed" || c.status === "partially_failed") {
+                    @if (c.status === "draft" || c.status === "failed" || c.status === "partially_failed" || c.status === "sending") {
                       <button
                         class="btn-primary"
                         style="font-size: 0.72rem; padding: 0.35rem 0.85rem"
                         [disabled]="sending"
                         (click)="sendCampaign(c.id)"
                       >
-                        {{ sending ? "Sending…" : c.status === "draft" ? "Send Now" : "Retry Failed" }}
+                        {{ sending ? "Sending…" : c.status === "draft" ? "Send Now" : "Retry" }}
                       </button>
                     }
                     @if (c.status === "sending") {
@@ -579,7 +579,7 @@
                         style="border-color:var(--gold);color:var(--charcoal);"
                         [disabled]="sending"
                         (click)="recoverCampaign(c.id)"
-                        title="Campaign is stuck. Click to recalculate delivery stats. No duplicate emails will be sent."
+                        title="Recalculate delivery stats without sending new emails."
                       >
                         {{ sending ? 'Recovering…' : 'Recover' }}
                       </button>
@@ -641,7 +641,7 @@
               <input
                 id="camp-name"
                 type="text"
-                formControlName="name"
+                formControlName="camp_name"
                 placeholder="e.g. August Sale"
               />
             </div>
