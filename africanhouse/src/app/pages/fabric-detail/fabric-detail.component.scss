@@ -164,6 +164,57 @@
     margin-top: 2px;
   }
 
+  /* ── Yardage guide ── */
+  &__yardage-guide {
+    margin-bottom: 1.75rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--white);
+    border: 1px solid var(--light-grey);
+    border-left: 2px solid var(--gold);
+  }
+
+  &__yardage-guide-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--charcoal);
+    margin-bottom: 0.4rem;
+  }
+
+  &__yardage-guide-intro {
+    font-size: 0.8rem;
+    color: var(--grey);
+    line-height: 1.6;
+    margin-bottom: 0.9rem;
+  }
+
+  &__yardage-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+
+    li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+  }
+
+  &__yardage-qty {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: var(--charcoal);
+    min-width: 5.5rem;
+  }
+
+  &__yardage-use {
+    color: var(--grey);
+  }
+
   /* ── Yard selector block ── */
   &__selector {
     margin-bottom: 1.75rem;

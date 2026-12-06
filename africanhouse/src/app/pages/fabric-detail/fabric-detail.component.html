@@ -52,6 +52,22 @@
 
         @if (!isSoldOut) {
 
+          <!-- YARDAGE GUIDE — not shown for Kente (sold differently) -->
+          @if (fabric.category !== 'kente') {
+            <div class="detail__yardage-guide">
+              <p class="detail__yardage-guide-title">Choose Your Fabric Quantity</p>
+              <p class="detail__yardage-guide-intro">
+                Not sure how many yards you need? Here's a quick guide to help you.
+              </p>
+              <ul class="detail__yardage-list" aria-label="Yardage suggestions">
+                <li><span class="detail__yardage-qty">3 Yards</span><span class="detail__yardage-use">Top / Skirt</span></li>
+                <li><span class="detail__yardage-qty">4 Yards</span><span class="detail__yardage-use">Skirt &amp; Top / Shirt &amp; Trousers</span></li>
+                <li><span class="detail__yardage-qty">6 Yards</span><span class="detail__yardage-use">A lovely gift option / Full outfit</span></li>
+                <li><span class="detail__yardage-qty">12 Yards</span><span class="detail__yardage-use">Full Piece</span></li>
+              </ul>
+            </div>
+          }
+
           <!-- YARD SELECTOR -->
           <div class="detail__selector">
             <label class="detail__selector-label">How many yards?</label>
