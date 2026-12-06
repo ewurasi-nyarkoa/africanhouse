@@ -573,6 +573,17 @@
                         {{ sending ? "Sending…" : c.status === "draft" ? "Send Now" : "Retry Failed" }}
                       </button>
                     }
+                    @if (c.status === "sending") {
+                      <button
+                        class="fabric-row__edit-btn"
+                        style="border-color:var(--gold);color:var(--charcoal);"
+                        [disabled]="sending"
+                        (click)="recoverCampaign(c.id)"
+                        title="Campaign is stuck. Click to recalculate delivery stats. No duplicate emails will be sent."
+                      >
+                        {{ sending ? 'Recovering…' : 'Recover' }}
+                      </button>
+                    }
                   </div>
                 </div>
                 <div

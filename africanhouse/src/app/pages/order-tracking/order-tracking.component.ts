@@ -6,7 +6,13 @@ import { takeUntil } from 'rxjs/operators';
 import { SupabaseService } from '../../core/services/supabase.service';
 import { Title } from '@angular/platform-browser';
 
-type OrderStatus = 'pending' | 'payment_confirmed' | 'packaging' | 'out_for_delivery' | 'delivered';
+type OrderStatus =
+  | 'pending'
+  | 'payment_confirmed'
+  | 'packaging'
+  | 'ready_for_delivery'
+  | 'out_for_delivery'
+  | 'delivered';
 
 @Component({
   selector: 'app-order-tracking',
@@ -24,15 +30,17 @@ export class OrderTrackingComponent implements OnInit, OnDestroy {
   private realtimeChannel: any = null;
 
   steps: { value: OrderStatus; label: string; icon: string; description: string }[] = [
-    { value: 'pending',           label: 'Order Placed',       icon: '📝', description: 'We have received your order and are awaiting payment confirmation.' },
-    { value: 'payment_confirmed', label: 'Payment Confirmed',  icon: '✅', description: 'Your payment has been confirmed. Thank you!' },
-    { value: 'packaging',         label: 'Packaging',          icon: '📦', description: 'Your fabric is being carefully packaged for delivery.' },
-    { value: 'out_for_delivery',  label: 'Out for Delivery',   icon: '🚚', description: 'Your order is on its way to you!' },
-    { value: 'delivered',         label: 'Delivered',          icon: '🎉', description: 'Your fabric has been delivered. Enjoy!' },
+    { value: 'pending',            label: 'Order Placed',       icon: '📝', description: 'We have received your order and are awaiting payment confirmation.' },
+    { value: 'payment_confirmed',  label: 'Payment Confirmed',  icon: '✅', description: 'Your payment has been confirmed. Thank you!' },
+    { value: 'packaging',          label: 'Packaging',          icon: '📦', description: 'Your fabric is being carefully packaged for delivery.' },
+    { value: 'ready_for_delivery', label: 'Ready for Delivery', icon: '🎁', description: 'Your order is packed and ready. We will dispatch it shortly.' },
+    { value: 'out_for_delivery',   label: 'Out for Delivery',   icon: '🚚', description: 'Your order is on its way to you!' },
+    { value: 'delivered',          label: 'Delivered',          icon: '🎉', description: 'Your fabric has been delivered. Enjoy!' },
   ];
 
   private statusOrder: OrderStatus[] = [
-    'pending', 'payment_confirmed', 'packaging', 'out_for_delivery', 'delivered'
+    'pending', 'payment_confirmed', 'packaging',
+    'ready_for_delivery', 'out_for_delivery', 'delivered',
   ];
 
   constructor(

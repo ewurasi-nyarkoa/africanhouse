@@ -56,6 +56,22 @@ export class FabricsComponent implements OnInit {
   readonly categories = ['everyday', 'funeral', 'kente'];
   readonly materials  = ['gtp','hiterget', 'hollandtex','holland', 'printex', 'soso', 'kente', 'small-material'];
   subcategoryOptions: SubcategoryOption[] = [];
+  showFuneralOthers = false;
+
+  readonly funeralPrimaryOptions: SubcategoryOption[] = [
+    { value: 'White and Black',     label: 'White and Black' },
+    { value: '__others__',          label: 'Others (specify colour)' },
+  ];
+
+  readonly funeralOtherOptions: SubcategoryOption[] = [
+    { value: 'Black and Red',           label: 'Black and Red' },
+    { value: 'All Black',               label: 'All Black' },
+    { value: 'Black and Other Colours', label: 'Black and Other Colours' },
+  ];
+
+  get activeCategory(): string {
+    return this.form.get('category')?.value ?? '';
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -81,6 +97,7 @@ export class FabricsComponent implements OnInit {
 
     this.form.get('category')!.valueChanges.subscribe((cat: MainCategory) => {
       this.form.get('subcategory')!.setValue('');
+      this.showFuneralOthers = false;
       this.updateSubcategoryOptions(cat);
       this.cdr.markForCheck();
     });
@@ -88,6 +105,24 @@ export class FabricsComponent implements OnInit {
 
   private updateSubcategoryOptions(category: MainCategory): void {
     this.subcategoryOptions = getSubcategoriesForCategory(category);
+  }
+
+  onFuneralPrimaryChange(value: string): void {
+    if (value === '__others__') {
+      this.showFuneralOthers = true;
+      this.form.get('subcategory')!.setValue('');
+    } else {
+      this.showFuneralOthers = false;
+      this.form.get('subcategory')!.setValue(value);
+    }
+    this.cdr.markForCheck();
+  }
+
+  get funeralPrimaryValue(): string {
+    const sub = this.form.get('subcategory')?.value ?? '';
+    if (!sub) return '';
+    if (sub === 'White and Black') return 'White and Black';
+    return '__others__';
   }
 
   get costPerYard(): number {
@@ -276,6 +311,13 @@ export class FabricsComponent implements OnInit {
     this.showForm  = true;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     this.updateSubcategoryOptions(fabric.category as MainCategory);
+
+    if (fabric.category === 'funeral' && fabric.subcategory && fabric.subcategory !== 'White and Black') {
+      this.showFuneralOthers = true;
+    } else {
+      this.showFuneralOthers = false;
+    }
+
     this.form.patchValue({
       name:            fabric.name,
       description:     '',
@@ -315,6 +357,7 @@ export class FabricsComponent implements OnInit {
     this.showForm = false;
     this.editingId = null;
     this.uploadFile = null;
+    this.showFuneralOthers = false;
     this.form.reset({ category: 'everyday', subcategory: '', material: 'gtp', in_stock: true, min_yards: 4, available_yards: 0, full_piece_cost: 0 });
     this.updateSubcategoryOptions('everyday');
     this.error = '';

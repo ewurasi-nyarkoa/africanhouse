@@ -43,7 +43,8 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const campaignId = body?.campaignId;
-    const isTest = Object.hasOwn(body ?? {}, 'testEmail');
+    const isTest     = Object.hasOwn(body ?? {}, 'testEmail');
+    const isRecover  = body?.recover === true;
     if ((typeof campaignId !== 'number' && typeof campaignId !== 'string') || String(campaignId).length === 0) {
       return json({ error: 'campaignId is required' }, 400);
     }
@@ -57,6 +58,27 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (campErr || !campaign) return json({ error: 'Campaign not found' }, 404);
+
+    // Recovery mode: just refresh stats without sending any new emails
+    if (isRecover) {
+      if (campaign.status !== 'sending' && campaign.status !== 'partially_failed') {
+        return json({ error: 'Campaign is not in a recoverable state' }, 400);
+      }
+      const { data: statsData, error: statsErr } = await db.rpc('refresh_email_campaign_stats', {
+        p_campaign_id: Number(campaignId),
+        p_claim_token: null,
+      });
+      if (statsErr) return json({ error: `Stats refresh failed: ${statsErr.message}` }, 500);
+      const stats = Array.isArray(statsData) ? statsData[0] : statsData;
+      return json({
+        recovered:       true,
+        campaign_status: (stats as any)?.campaign_status ?? 'unknown',
+        sent_count:      (stats as any)?.sent_count      ?? 0,
+        failed_count:    (stats as any)?.failed_count    ?? 0,
+        pending_count:   (stats as any)?.pending_count   ?? 0,
+        total_eligible:  (stats as any)?.total_eligible  ?? 0,
+      });
+    }
 
     // Test send — only to specified address
     if (isTest) {

@@ -293,5 +293,47 @@ export class EmailMarketingComponent implements OnInit {
     await this.loadAll();
   }
 
+  async recoverCampaign(campaignId: number): Promise<void> {
+    if (!confirm('Recover this campaign? This will recalculate delivery stats from existing attempts and update the campaign status. No new emails will be sent to subscribers who already received them.')) return;
+    this.sending = true;
+    this.cdr.markForCheck();
+
+    const { data, error } = await this.supabase.client.functions.invoke('send-campaign', {
+      body: { campaignId, recover: true },
+    });
+
+    this.sending = false;
+    if (error || data?.error) {
+      this.formError = data?.error ?? 'Recovery failed.';
+    } else {
+      const status = String(data.campaign_status ?? '').replace('_', ' ');
+      this.formSuccess = `Campaign recovered. Status: ${status}. ${data.sent_count ?? 0} sent, ${data.failed_count ?? 0} failed, ${data.pending_count ?? 0} pending.`;
+    }
+    await this.loadAll();
+    this.view = 'campaigns';
+    this.cdr.markForCheck();
+  }
+
+  getCampaignStatusClass(status: string): string {
+    switch (status) {
+      case 'sent':             return 'status-badge status-badge--delivered';
+      case 'sending':          return 'status-badge status-badge--packaging';
+      case 'partially_failed': return 'status-badge status-badge--out_for_delivery';
+      case 'failed':           return 'status-badge status-badge--out_for_delivery';
+      default:                 return 'status-badge status-badge--pending';
+    }
+  }
+
+  getCampaignStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      draft:            'Draft',
+      sending:          'Sending…',
+      sent:             'Sent',
+      partially_failed: 'Partial',
+      failed:           'Failed',
+    };
+    return labels[status] ?? status;
+  }
+
   logout(): void { this.auth.logout(); }
 }

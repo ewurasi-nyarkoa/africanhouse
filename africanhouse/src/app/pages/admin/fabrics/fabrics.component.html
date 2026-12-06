@@ -126,15 +126,43 @@
               }
             </select>
           </div>
-          <div class="field">
-            <label for="fab-subcategory">Subcategory / Type</label>
-            <select id="fab-subcategory" formControlName="subcategory">
-              <option value="" disabled>Select subcategory</option>
-              @for (sub of subcategoryOptions; track sub.value) {
-                <option [value]="sub.value">{{ sub.label }}</option>
-              }
-            </select>
-          </div>
+
+          <!-- Subcategory: hidden for Everyday, simplified for Funeral, normal for others -->
+          @if (activeCategory === 'funeral') {
+            <div class="field">
+              <label for="fab-funeral-primary">Colour Type</label>
+              <select
+                id="fab-funeral-primary"
+                [value]="funeralPrimaryValue"
+                (change)="onFuneralPrimaryChange($any($event.target).value)">
+                <option value="" disabled>Select colour type</option>
+                @for (opt of funeralPrimaryOptions; track opt.value) {
+                  <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </div>
+            @if (showFuneralOthers) {
+              <div class="field">
+                <label for="fab-funeral-other">Colour Combination</label>
+                <select id="fab-funeral-other" formControlName="subcategory">
+                  <option value="" disabled>Select combination</option>
+                  @for (opt of funeralOtherOptions; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+              </div>
+            }
+          } @else if (activeCategory !== 'everyday') {
+            <div class="field">
+              <label for="fab-subcategory">Subcategory / Type <span style="font-size:0.65rem;color:var(--grey);font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+              <select id="fab-subcategory" formControlName="subcategory">
+                <option value="">None</option>
+                @for (sub of subcategoryOptions; track sub.value) {
+                  <option [value]="sub.value">{{ sub.label }}</option>
+                }
+              </select>
+            </div>
+          }
           <div class="field">
             <label for="fab-material">Material</label>
             <select id="fab-material" formControlName="material">
