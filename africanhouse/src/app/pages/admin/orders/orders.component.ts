@@ -118,17 +118,25 @@ export class OrdersComponent implements OnInit {
   }
 
   async updateStatus(orderId: number, status: OrderStatus): Promise<void> {
-    const { error } = await this.supabase.client
+    const { data, error } = await this.supabase.client
       .from('orders')
       .update({ status })
-      .eq('id', orderId);
+      .eq('id', orderId)
+      .select('id, status')
+      .maybeSingle();
 
-    if (error) {
-      console.error('Status update failed:', error.message);
+    if (error || !data) {
+      console.error('Order status update was not confirmed:', {
+        orderId,
+        attemptedStatus: status,
+        error: error?.message ?? 'No order row was returned',
+      });
       return;
     }
 
-    this.allOrders = this.allOrders.map(o => o.id === orderId ? { ...o, status } : o);
+    this.allOrders = this.allOrders.map(o =>
+      o.id === orderId ? { ...o, status: data.status } : o
+    );
     this.computeStats();
     this.applyFilters();
     this.cdr.markForCheck();
